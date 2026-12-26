@@ -44,13 +44,27 @@ first to avoid duplicates.
 
 ## Play the prototype in Figma
 
-The plugin now wires the screens together. Every tap target is a link with an animated transition.
+The screens are linked with arrows. Each arrow starts at a clickable spot (a button, tab, or task row) and points to the next screen. Transitions use Smart Animate, so shared elements such as the bottom nav, title, status bar, and FAB glide between screens.
 
-1. Run the plugin (see the steps above).
-2. Click the **Prototype** tab in the right-hand panel.
-3. Click the **01 · Onboarding** frame to select it.
-4. Press the **Play** button (▶) at the top right, or the **Present** button.
-5. Click through the app.
+**To see the arrows:**
+1. Click the **Prototype** tab in the right-hand panel.
+2. Click any screen frame. Blue arrows appear from each button to its target screen.
+
+**To set where Play starts:**
+1. Right-click **01 · Onboarding**.
+2. Choose **Set as starting point**.
+
+**To play it like an app (Present mode):**
+1. Select **01 · Onboarding**.
+2. Press the **Play** button (▶) at the top right of the canvas. The prototype runs full-screen and follows your clicks.
+3. Press **Esc** to exit.
+
+**To share it as a link:**
+1. Click **Share** at the top right.
+2. Under link access, choose **Anyone with the link** and set it to **Can view**.
+3. Click **Copy link**. Anyone with the link can click through the prototype in their browser.
+
+Tip: if you don't see the arrows, select a screen in the Prototype tab, or delete the old frames and run the plugin again.
 
 ### What links where
 
