@@ -23,6 +23,8 @@ using the same palette, type scale, and components as the HTML prototype in the 
 3. Select `figma-plugin/manifest.json` from this repo.
 4. Run it with **Plugins → Development → Cadence Screen Builder**.
 
+Each screen is sized for **iPhone 17 (402 × 874 pt)**, with a Dynamic Island, status bar, and home indicator.
+
 The plugin creates a frame called **"Cadence — Student Planner"** containing all eight
 screens side by side, selects them, and zooms the viewport to fit.
 

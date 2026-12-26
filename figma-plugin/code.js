@@ -5,8 +5,9 @@
    HTML prototype (index.html / assets/css/styles.css).
    ============================================================ */
 
-const W = 390;
-const H = 844;
+// iPhone 17 logical screen size (points)
+const W = 402;
+const H = 874;
 const GAP = 120;
 
 /* ---------- prototype links ----------
@@ -162,9 +163,13 @@ function taskRow(p, x, y, w, t) {
 }
 
 function statusBar(f) {
-  txt(f, "9:41", 24, 16, { style: "Bold", size: 15, name: "Status time" });
-  box(f, W - 60, 22, 22, 11, { r: 3, stroke: C.ink, sw: 1.5, name: "Battery" });
-  box(f, W - 56, 25, 14, 5, { r: 1, fill: C.ink });
+  txt(f, "9:41", 40, 18, { style: "Bold", size: 16, name: "Status time" });
+  box(f, W / 2 - 60, 11, 120, 34, { r: 17, fill: C.ink, name: "Dynamic Island" });
+  box(f, W - 62, 22, 24, 12, { r: 4, stroke: C.ink, sw: 1.5, name: "Battery" });
+  box(f, W - 58, 25, 16, 6, { r: 2, fill: C.ink });
+}
+function homeIndicator(f) {
+  box(f, W / 2 - 67, H - 8, 134, 5, { r: 3, fill: C.ink, name: "Home indicator" });
 }
 
 function header(f, title, sub) {
@@ -175,6 +180,7 @@ function header(f, title, sub) {
 const TABS = ["Home", "Schedule", "Tasks", "Focus", "Settings"];
 const TAB_TARGETS = ["dashboard", "schedule", "tasks", "focus", "settings"];
 function bottomNav(f, active) {
+  homeIndicator(f);
   box(f, 0, H - 84, W, 84, { fill: C.surface, stroke: C.line, name: "Bottom nav" });
   TAB_TARGETS.forEach((to, i) => { if (i !== active) hot(i * (W / 5), H - 84, W / 5, 84, to, "smart", "Tab: " + TABS[i]); });
   TABS.forEach((t, i) => {
@@ -210,6 +216,8 @@ const DATA = [
 const SCREENS = [
   /* 01 · Onboarding */
   function onboard(f) {
+    statusBar(f);
+    homeIndicator(f);
     dot(f, 95, 110, 200, { fill: C.primarySoft, name: "Hero halo" });
     dot(f, 140, 155, 110, { fill: C.primary, name: "Hero mark" });
     label(f, "C", 140, 155, 110, 110, { style: "Bold", size: 56, color: C.white });
@@ -430,14 +438,14 @@ const SCREENS = [
   function settings(f) {
     statusBar(f);
     header(f, "Settings", "You are in control of your data.");
-    let y = 130;
-    const section = (title) => { txt(f, title, 24, y, { style: "Bold", size: 12, color: C.ink3 }); y += 24; };
+    let y = 124;
+    const section = (title) => { txt(f, title, 24, y, { style: "Bold", size: 12, color: C.ink3 }); y += 22; };
     const row = (title, sub, on) => {
-      card(f, 24, y, W - 48, sub ? 66 : 54, { name: "Setting / " + title });
-      txt(f, title, 40, y + (sub ? 12 : 17), { style: "Medium", size: 15 });
-      if (sub) txt(f, sub, 40, y + 34, { size: 12, color: C.ink2 });
-      if (on !== undefined) switchControl(f, W - 68, y + (sub ? 21 : 15), on);
-      y += (sub ? 66 : 54) + 8;
+      card(f, 24, y, W - 48, sub ? 60 : 50, { name: "Setting / " + title });
+      txt(f, title, 40, y + (sub ? 10 : 15), { style: "Medium", size: 15 });
+      if (sub) txt(f, sub, 40, y + 32, { size: 12, color: C.ink2 });
+      if (on !== undefined) switchControl(f, W - 68, y + (sub ? 18 : 13), on);
+      y += (sub ? 60 : 50) + 6;
     };
 
     section("ACCESSIBILITY");
@@ -445,16 +453,16 @@ const SCREENS = [
     row("High contrast", null, false);
     row("Reduce motion", null, true);
 
-    y += 10; section("PRIVACY & DATA");
+    y += 6; section("PRIVACY & DATA");
     row("Keep plan on this device", "Nothing leaves your phone", true);
     row("Export my data", null, undefined);
     row("Delete all data", null, undefined);
 
-    y += 10; section("WELL-BEING");
+    y += 6; section("WELL-BEING");
     row("Quiet hours", "22:00 – 07:00", true);
     row("Gentle nudges", "No streaks or shame mechanics", true);
 
-    y += 10; section("AI TRANSPARENCY");
+    y += 6; section("AI TRANSPARENCY");
     row("Why this suggestion?", "See how each plan is made", undefined);
 
     bottomNav(f, 4);
@@ -500,7 +508,7 @@ const SCREEN_NAMES = [
     f.x = 80 + i * (W + GAP);
     f.y = 80;
     f.fills = [solid(C.bg)];
-    f.cornerRadius = 36;
+    f.cornerRadius = 55; // iPhone 17 display corner
     f.clipsContent = true;
     root.appendChild(f);
     build(f);
