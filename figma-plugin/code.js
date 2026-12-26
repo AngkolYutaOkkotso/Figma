@@ -9,6 +9,35 @@ const W = 390;
 const H = 844;
 const GAP = 120;
 
+/* ---------- prototype links ----------
+   hot() places an invisible, clickable area on top of an element.
+   After all screens are built, each hotspot gets a reaction that
+   navigates to its target screen with a transition.            */
+const TRANSITIONS = {
+  smart: { type: "SMART_ANIMATE", easing: { type: "EASE_IN_AND_OUT" }, duration: 0.35 },
+  sheetUp: { type: "MOVE_IN", direction: "BOTTOM", matchLayers: false, easing: { type: "EASE_OUT" }, duration: 0.3 },
+  sheetDown: { type: "MOVE_OUT", direction: "BOTTOM", matchLayers: false, easing: { type: "EASE_IN" }, duration: 0.25 },
+  pushIn: { type: "MOVE_IN", direction: "RIGHT", matchLayers: false, easing: { type: "EASE_OUT" }, duration: 0.3 },
+  pushOut: { type: "MOVE_OUT", direction: "RIGHT", matchLayers: false, easing: { type: "EASE_IN" }, duration: 0.25 },
+};
+let CURRENT_HOTS = [];
+let ALL_HOTS = [];
+function hot(x, y, w, h, to, kind = "smart", name) {
+  CURRENT_HOTS.push({ x, y, w, h, to, kind, name });
+}
+function placeHotspots(f) {
+  CURRENT_HOTS.forEach((o) => {
+    const r = figma.createRectangle();
+    r.x = o.x; r.y = o.y;
+    r.resize(o.w, o.h);
+    r.fills = [{ type: "SOLID", color: { r: 1, g: 1, b: 1 }, opacity: 0 }];
+    r.name = "Link → " + (o.name || o.to) + " (" + o.kind + ")";
+    f.appendChild(r);
+    ALL_HOTS.push({ node: r, to: o.to, kind: o.kind });
+  });
+  CURRENT_HOTS = [];
+}
+
 const C = {
   primary: "#4F46E5",
   primarySoft: "#EEF0FF",
@@ -124,6 +153,7 @@ function switchControl(p, x, y, on) {
 }
 
 function taskRow(p, x, y, w, t) {
+  hot(x, y, w, 68, "detail", "pushIn", "Task: " + t.title);
   card(p, x, y, w, 68, { name: "Task row" });
   checkCircle(p, x + 14, y + 23, t.done);
   txt(p, t.title, x + 50, y + 13, { style: "Medium", size: 15, color: t.done ? C.ink3 : C.ink, w: w - 150 });
@@ -143,8 +173,10 @@ function header(f, title, sub) {
 }
 
 const TABS = ["Home", "Schedule", "Tasks", "Focus", "Settings"];
+const TAB_TARGETS = ["dashboard", "schedule", "tasks", "focus", "settings"];
 function bottomNav(f, active) {
   box(f, 0, H - 84, W, 84, { fill: C.surface, stroke: C.line, name: "Bottom nav" });
+  TAB_TARGETS.forEach((to, i) => { if (i !== active) hot(i * (W / 5), H - 84, W / 5, 84, to, "smart", "Tab: " + TABS[i]); });
   TABS.forEach((t, i) => {
     const cx = i * (W / 5);
     const on = i === active;
@@ -154,12 +186,14 @@ function bottomNav(f, active) {
 }
 
 function fab(f) {
+  hot(W - 80, H - 84 - 72, 56, 56, "composer", "sheetUp", "FAB + New task");
   const b = dot(f, W - 80, H - 84 - 72, 56, { fill: C.primary, name: "FAB  +  New task" });
   label(f, "+", W - 80, H - 84 - 72, 56, 56, { style: "Bold", size: 28, color: C.white });
   return b;
 }
 
-function backRow(f, title) {
+function backRow(f, title, to = "tasks") {
+  hot(20, 56, 40, 40, to, "pushOut", "Back");
   box(f, 20, 56, 40, 40, { r: 20, fill: C.surface, stroke: C.line, name: "Back" });
   txt(f, "←", 33, 60, { size: 18, color: C.ink });
   txt(f, title, 72, 64, { style: "Bold", size: 18 });
@@ -187,6 +221,7 @@ const SCREENS = [
     txt(f, "I agree: my plan is stored on this device. I can export or delete it anytime. Nothing is shared.", 72, 578, { size: 13, color: C.ink2, w: W - 120 });
 
     button(f, "Enter Cadence", 24, 690, W - 48, 52, "disabled");
+    hot(24, 690, W - 48, 52, "dashboard", "smart", "Enter Cadence");
     txt(f, "Tick the box to continue", 0, 752, { size: 12, color: C.ink3, w: W, align: "CENTER" });
   },
 
@@ -273,6 +308,8 @@ const SCREENS = [
   /* 05 · Smart Composer */
   function composer(f) {
     statusBar(f);
+    hot(20, 52, 44, 44, "dashboard", "sheetDown", "Close composer");
+    hot(W - 72, 52, 56, 40, "dashboard", "sheetDown", "Save");
     txt(f, "✕", 24, 56, { size: 20, color: C.ink2 });
     txt(f, "New task", 0, 58, { style: "Bold", size: 17, w: W, align: "CENTER" });
     txt(f, "Save", W - 64, 58, { style: "Bold", size: 15, color: C.primary });
@@ -320,6 +357,7 @@ const SCREENS = [
     });
 
     button(f, "Add to planner", 24, 700, W - 48, 52, "primary");
+    hot(24, 700, W - 48, 52, "dashboard", "sheetDown", "Add to planner");
   },
 
   /* 06 · Task Detail */
@@ -352,6 +390,7 @@ const SCREENS = [
     });
 
     button(f, "Mark complete", 24, 700, W - 48, 52, "primary");
+    hot(24, 700, W - 48, 52, "tasks", "pushOut", "Mark complete");
     txt(f, "Cadence keeps your data on this device.", 0, 764, { size: 12, color: C.ink3, w: W, align: "CENTER" });
   },
 
@@ -452,6 +491,8 @@ const SCREEN_NAMES = [
   page.appendChild(root);
 
   const created = [];
+  const SCREEN_FRAMES = {};
+  const SCREEN_KEYS = ["onboard", "dashboard", "schedule", "tasks", "composer", "detail", "focus", "settings"];
   SCREENS.forEach((build, i) => {
     const f = figma.createFrame();
     f.name = SCREEN_NAMES[i];
@@ -463,7 +504,26 @@ const SCREEN_NAMES = [
     f.clipsContent = true;
     root.appendChild(f);
     build(f);
+    placeHotspots(f);
     created.push(f);
+    SCREEN_FRAMES[SCREEN_KEYS[i]] = f;
+  });
+
+  /* wire every hotspot to its target screen */
+  ALL_HOTS.forEach(({ node, to, kind }) => {
+    const target = SCREEN_FRAMES[to];
+    if (!target) return;
+    node.reactions = [{
+      trigger: { type: "ON_CLICK" },
+      actions: [{
+        type: "NODE",
+        destinationId: target.id,
+        navigation: "NAVIGATE",
+        transition: TRANSITIONS[kind] || TRANSITIONS.smart,
+        resetVideoPosition: false,
+        resetInteractiveComponents: false,
+      }],
+    }];
   });
 
   figma.currentPage.selection = created;
