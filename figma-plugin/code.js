@@ -15,7 +15,7 @@ const GAP = 120;
    After all screens are built, each hotspot gets a reaction that
    navigates to its target screen with a transition.            */
 const TRANSITIONS = {
-  smart: { type: "SMART_ANIMATE", easing: { type: "EASE_IN_AND_OUT" }, duration: 0.35 },
+  smart: { type: "SMART_ANIMATE", matchLayers: true, easing: { type: "EASE_IN_AND_OUT" }, duration: 0.35 },
   sheetUp: { type: "MOVE_IN", direction: "BOTTOM", matchLayers: false, easing: { type: "EASE_OUT" }, duration: 0.3 },
   sheetDown: { type: "MOVE_OUT", direction: "BOTTOM", matchLayers: false, easing: { type: "EASE_IN" }, duration: 0.25 },
   pushIn: { type: "MOVE_IN", direction: "RIGHT", matchLayers: false, easing: { type: "EASE_OUT" }, duration: 0.3 },
@@ -193,7 +193,7 @@ function bottomNav(f, active) {
 
 function fab(f) {
   hot(W - 80, H - 84 - 72, 56, 56, "composer", "sheetUp", "FAB + New task");
-  const b = dot(f, W - 80, H - 84 - 72, 56, { fill: C.primary, name: "FAB  +  New task" });
+  const b = dot(f, W - 80, H - 84 - 72, 56, { fill: C.primary, name: "FAB" });
   label(f, "+", W - 80, H - 84 - 72, 56, 56, { style: "Bold", size: 28, color: C.white });
   return b;
 }
