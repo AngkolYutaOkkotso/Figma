@@ -40,10 +40,36 @@ Colors live in the `C` object at the top of `code.js`. Change a value, re-run th
 and the frames are regenerated. Re-running creates a new root frame; delete the old one
 first to avoid duplicates.
 
+## Play the prototype in Figma
+
+The plugin now wires the screens together. Every tap target is a link with an animated transition.
+
+1. Run the plugin (see the steps above).
+2. Click the **Prototype** tab in the right-hand panel.
+3. Click the **01 · Onboarding** frame to select it.
+4. Press the **Play** button (▶) at the top right, or the **Present** button.
+5. Click through the app.
+
+### What links where
+
+| From | Tap | Goes to | Transition |
+|---|---|---|---|
+| 01 Onboarding | Enter Cadence | 02 Dashboard | Smart Animate |
+| 02 Dashboard | + FAB | 05 Smart Composer | Slide up (sheet) |
+| 02 / 04 | Any task row | 06 Task Detail | Slide in from right |
+| Any screen | Bottom nav tabs | Matching tab screen | Smart Animate |
+| 05 Smart Composer | ✕, Save, Add to planner | 02 Dashboard | Slide down |
+| 06 Task Detail | ← Back, Mark complete | 04 Tasks | Slide out to right |
+
+Tip: to change where Play starts, right-click any frame and choose **Set as starting point**.
+
 ## Limitations
 
-- The output is a static high-fidelity design. Clickable links between frames are not
-  created by the plugin. Add them in Figma's **Prototype** tab (for example, the bottom
-  nav tabs to their matching frames), or use the HTML prototype for live interaction.
+- The Figma prototype only handles navigation and motion. It does **not** run logic.
+  Typing a task, the focus timer, toggles, and the predicted plan don't work here.
+  For the full working app, open `index.html` in a browser.
+- The onboarding "Enter Cadence" link works without ticking the consent box. This is
+  only a visual prototype. The HTML app enforces consent.
+- Each screen transition uses its own link. If you move a frame, its links move with it.
 - Icons are simple geometric placeholders, not a full icon set. Swap in an icon library
   from the Figma Community if you need final iconography.
